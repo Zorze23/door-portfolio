@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="images/icon-180.png">
   <link rel="preload" href="fonts/SchibstedGrotesk.woff" as="font" type="font/woff" crossorigin>
   <script>document.documentElement.classList.add("js")</script>
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Jorge Guetchom Talom", "alternateName": "Jorge Guetchom", "url": "https://zorze23.github.io/ZorzePortfolio/", "email": "mailto:jorge.guetchom@gmail.com", "jobTitle": "Application developer and automation specialist", "worksFor": {"@type": "Organization", "name": "Department of National Defence"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "University of Ottawa"}, "knowsLanguage": ["en", "fr"], "knowsAbout": ["Python", "TypeScript", "JavaScript", "React", "Three.js", "C++", "C#", "C", "SQL", "Power BI", "Power Apps", "Copilot Studio", "Gemini API", "PostgreSQL", "OpenGL", "WebAssembly", "REST APIs", "Unit testing", "SAS"], "sameAs": ["https://www.linkedin.com/in/jorge-guetchom-164602298", "https://github.com/Zorze23"]}</script>
 </head>
 <body>
@@ -30,7 +30,7 @@
         <a href="#projects">Projects</a>
         <a href="#experience">Experience</a>
         <a href="#skillset">Skills</a>
-        <a href="#contact">Say hi</a>
+        <a href="#contact">Contact</a>
         <a href="Jorge%20resume.pdf" target="_blank" rel="noopener" class="cv">Résumé</a>
       </nav>
     </div>
@@ -60,9 +60,10 @@
   </section>
 
   <!-- everything else waits behind the door -->
-  <div class="world"><div class="inside" id="inside">
+  <div class="world"><div class="inside" id="inside"><div class="rooms" aria-hidden="true"><img class="on" data-r="about" src="images/rooms/about.webp" alt=""><img fetchpriority="low" data-r="projects" src="images/rooms/projects.webp" alt=""><img fetchpriority="low" data-r="office" src="images/rooms/office.webp" alt=""><img fetchpriority="low" data-r="study" src="images/rooms/study.webp" alt=""></div>
   <main>
-    <section class="wrap about" id="about" data-bg="#faf6ec">
+    <section class="about place" id="about" data-bg="#faf6ec" data-room="about">
+      <div class="wrap">
       <h2 class="tag"><img src="images/door/title-about.webp" width="282" height="124" alt="About me"></h2>
       <div class="two intro">
         <div>
@@ -82,11 +83,12 @@
           <div><dt>Clearance</dt><dd>Government of Canada Reliability</dd></div>
           <div><dt>Languages</dt><dd>English and French</dd></div>
         </dl>
+    </div>
     </section>
 
-    <div id="projects" data-bg="#14253a" data-dark>
-    <div class="wrap"><h2 class="tag"><img src="images/door/title-projects.webp" width="282" height="124" alt="Projects"></h2></div>
-    <section class="proj wide" id="dashboards" data-bg="#14253a" data-dark>
+    <div id="projects">
+    <section class="proj wide place" id="dashboards" data-bg="#14253a" data-room="projects" data-dark>
+      <div class="wrap title"><h2 class="tag"><img src="images/door/title-projects.webp" width="282" height="124" alt="Projects"></h2></div>
       <div class="wrap">
         <div class="say">
           <h3>Transportation safety dashboards</h3>
@@ -102,7 +104,7 @@
       </div>
     </section>
 
-    <section class="proj flip" id="nutrivue" data-bg="#cfdcc3">
+    <section class="proj flip place" id="nutrivue" data-bg="#cfdcc3" data-room="projects">
       <div class="wrap">
         <div class="say">
           <h3>NutriVue</h3>
@@ -114,7 +116,7 @@
       </div>
     </section>
 
-    <section class="proj" id="seatview" data-bg="#8c2f2b" data-dark>
+    <section class="proj place" id="seatview" data-bg="#8c2f2b" data-room="projects" data-dark>
       <div class="wrap">
         <div class="say">
           <h3>SeatView</h3>
@@ -135,7 +137,7 @@
       </div>
     </section>
 
-    <section class="proj flip" id="flip" data-bg="#ecd0a0">
+    <section class="proj flip place" id="flip" data-bg="#ecd0a0" data-room="projects">
       <div class="wrap">
         <div class="say">
           <h3>Flip N Match</h3>
@@ -151,7 +153,7 @@
       </div>
     </section>
 
-    <section class="proj" id="engine" data-bg="#b5d0e8">
+    <section class="proj place" id="engine" data-bg="#b5d0e8" data-room="projects">
       <div class="wrap">
         <div class="say">
           <h3>Minecraft-Style Game Engine</h3>
@@ -163,17 +165,20 @@
       </div>
     </section>
 
-    <section class="wrap sec" id="more" data-bg="#faf6ec">
+    <section class="sec place" id="more" data-bg="#faf6ec" data-room="projects">
+      <div class="wrap">
       <h2 class="tag"><img src="images/door/title-more.webp" width="382" height="124" alt="More projects"></h2>
       <ul class="rows">
           <li id="camera"><strong>360° camera mount</strong><span>Remote-controlled pan and tilt for wheelchair users. Team of five, C on an Arduino Uno.</span><a href="Wheelchair_Camera_Photos.pdf" target="_blank" rel="noopener">See photos</a></li>
           <li><strong>ThriftGaming</strong><span>An online shop for refurbished consoles.</span><a href="https://thriftgaming.onrender.com/" target="_blank" rel="noopener">Visit the shop</a></li>
         </ul>
       <p class="note">Some projects run on free hosting and can take up to a minute to wake up.</p>
+    </div>
     </section>
     </div>
 
-    <section class="wrap sec" id="experience" data-bg="#faf6ec">
+    <section class="sec place" id="experience" data-bg="#f4efe2" data-room="office">
+      <div class="wrap">
       <h2 class="tag"><img src="images/door/title-experience.webp" width="332" height="124" alt="Experience"></h2>
       <div class="jobs">
         <article class="on">
@@ -212,9 +217,11 @@
           </div>
         </article>
       </div>
+    </div>
     </section>
 
-    <section class="wrap sec" id="skillset" data-bg="#faf6ec">
+    <section class="sec place" id="skillset" data-bg="#faf6ec" data-room="study">
+      <div class="wrap">
       <h2 class="tag"><img src="images/door/title-skills.webp" width="232" height="124" alt="Skills"></h2>
       <div class="can">
           <article>
@@ -262,13 +269,14 @@
           </article>
         </div>
         <p class="note">I also work with C, Java, Angular, Node.js, Express, ASP.NET Core, FastAPI, Android, Firebase, Pandas, NumPy, DAX, SQL Server, MySQL, MongoDB, Docker, Azure and Azure DevOps.</p>
+    </div>
     </section>
   </main>
 
   <section class="back-door" id="contact">
     <div class="wrap">
       <div class="letter">
-        <h2 class="tag"><img src="images/door/title-hi.webp" width="242" height="124" alt="Say hi"></h2>
+        <h2 class="tag"><img src="images/door/title-contact.webp" width="332" height="124" alt="Contact me"></h2>
         <div class="talk">
           <div>
             <p class="big">Hiring for summer 2027? I’d like to hear from you.</p>
@@ -293,6 +301,6 @@
     </div>
   </section>
   </div></div>
-  <script src="site.js?v=4"></script>
+  <script src="site.js?v=5"></script>
 </body>
 </html>

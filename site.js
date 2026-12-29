@@ -84,6 +84,7 @@
   function draw(p) {
     if (still.matches && held === null) p = p > .5 ? 1 : 0;
     const inn = p >= 1; root.classList.toggle('shut', !inn && !off); hall.style.visibility = inn ? 'hidden' : ''; hall.inert = inn; inside.inert = !inn; bar.classList.toggle('show', inn);
+    inside.style.setProperty('--shift', inn ? '0px' : off + 'px'); /* keep the room lined up with the doorway */
     if (inn) { inside.style.transform = stage.style.transform = ''; return; }
     const open = ease(clamp(p/.72)), walk = ease(clamp((p - .30)/.70));
     leaf.style.setProperty('--turn', 5 + 113*open + 'deg'); room.style.opacity = 1 - clamp((p - .04)/.26);
@@ -98,7 +99,7 @@
   const paint = () => {
     const box = inside.getBoundingClientRect(), q = box.width/inside.offsetWidth || 1, y = (hall.inert ? -box.top : off) + innerHeight*.55; let z = zones[0];
     for (const s of zones) if ((s.getBoundingClientRect().top - box.top)/q <= y) z = s;
-    if (z === zone) return; zone = z; root.style.setProperty('--page', z.dataset.bg); root.classList.toggle('dark', 'dark' in z.dataset);
+    if (z === zone) return; zone = z; root.style.setProperty('--page', z.dataset.bg); root.classList.toggle('dark', 'dark' in z.dataset); for (const r of $$('.rooms img')) r.classList.toggle('on', r.dataset.r === z.dataset.room);
   };
   let queued = false;
   const follow = () => { queued = false; if (held === null) draw(clamp(scrollY/run())); paint(); };

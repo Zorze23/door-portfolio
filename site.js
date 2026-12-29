@@ -93,8 +93,15 @@
     stage.style.transform = `translate(${x - L - k*sx}px, ${y - k*sy}px) scale(${k})`;
     inside.style.transform = `translate(${x}px, ${y - off*q}px) scale(${q})`;
   }
+  /* ---------- page colour follows the section you are looking at, also while the door is still opening onto it ---------- */
+  const zones = $$('[data-bg]'); let zone = null;
+  const paint = () => {
+    const box = inside.getBoundingClientRect(), q = box.width/inside.offsetWidth || 1, y = (hall.inert ? -box.top : off) + innerHeight*.55; let z = zones[0];
+    for (const s of zones) if ((s.getBoundingClientRect().top - box.top)/q <= y) z = s;
+    if (z === zone) return; zone = z; root.style.setProperty('--page', z.dataset.bg); root.classList.toggle('dark', 'dark' in z.dataset);
+  };
   let queued = false;
-  const follow = () => { queued = false; if (held === null) draw(clamp(scrollY/run())); };
+  const follow = () => { queued = false; if (held === null) draw(clamp(scrollY/run())); paint(); };
   const later = () => { if (!queued) { queued = true; requestAnimationFrame(follow); } };
   addEventListener('scroll', later, { passive: true }); addEventListener('resize', later);
 
@@ -114,7 +121,7 @@
   const arrive = el => { jump(run() + off); held = null; off = 0; follow(); el.tabIndex = -1; el.focus({ preventScroll: true }); };
   /* open the door onto one part of the page */
   function enter(el, from) {
-    off = placeOf(el); if (still.matches) return arrive(el);
+    off = placeOf(el); if (still.matches) return arrive(el); paint();
     held = from || 0; tween(held, 1, 1250*(1 - held*.6), v => { held = v; draw(Math.min(v, .9999)); }, () => arrive(el));
   }
   $('.notes').addEventListener('click', e => {

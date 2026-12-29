@@ -67,6 +67,10 @@ main > section, .sec { padding-block: clamp(72px, 11vh, 120px) 0; }
 /* an index card with something typed on every line */
 .index { background: var(--card); border-top: 3px solid var(--red); padding: 8px 28px 18px; box-shadow: 0 1px 2px rgb(50 40 20 / .16), 0 12px 28px rgb(50 40 20 / .1); }
 .index div { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.intro { align-items: center; }
+@media (min-width: 821px) { .intro .print { margin-top: -104px; } }
+.intro + .index { columns: 2; column-gap: clamp(32px, 6vw, 88px); margin-top: 56px; }
+.intro + .index div { break-inside: avoid; }
 .index dt { color: var(--soft); }
 .index dd { font-weight: 500; }
 
@@ -204,6 +208,7 @@ footer a { color: inherit; }
   .boards { grid-template-columns: repeat(3, 66vw); gap: 18px; overflow-x: auto; margin-inline: -20px; padding: 20px 20px 34px; scroll-snap-type: x proximity; }
   .boards .print { scroll-snap-align: center; }
   .boards .print img { height: 300px; }
+  .intro + .index { columns: 1; margin-top: 44px; }
   .index { padding-inline: 20px; } .index div { grid-template-columns: 6em minmax(0, 1fr); }
   .rows li { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
   .rows a { justify-self: start; margin-top: 6px; }

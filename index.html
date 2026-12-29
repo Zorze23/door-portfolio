@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="shut">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,8 @@
   <link rel="icon" href="images/icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="images/icon-180.png">
   <link rel="preload" href="fonts/SchibstedGrotesk.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="style.css?v=1">
+  <script>document.documentElement.classList.add("js")</script>
+  <link rel="stylesheet" href="style.css?v=2">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Jorge Guetchom Talom", "alternateName": "Jorge Guetchom", "url": "https://zorze23.github.io/ZorzePortfolio/", "email": "mailto:jorge.guetchom@gmail.com", "jobTitle": "Application developer and automation specialist", "worksFor": {"@type": "Organization", "name": "Department of National Defence"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "University of Ottawa"}, "knowsLanguage": ["en", "fr"], "knowsAbout": ["Python", "TypeScript", "JavaScript", "React", "Three.js", "C++", "C#", "C", "SQL", "Power BI", "Power Apps", "Copilot Studio", "Gemini API", "PostgreSQL", "OpenGL", "WebAssembly", "REST APIs", "Unit testing", "SAS"], "sameAs": ["https://www.linkedin.com/in/jorge-guetchom-164602298", "https://github.com/Zorze23"]}</script>
 </head>
 <body>
@@ -35,7 +36,7 @@
     </div>
   </header>
 
-  <!-- the door: a wall with a hole in it, the room behind, and a door that really turns on its hinges -->
+  <!-- the door: a wall with a hole in it and a door that really turns on its hinges. The page shows through the hole -->
   <section class="hall" id="top" aria-label="Jorge’s door">
     <h1 class="sr">Jorge Guetchom</h1>
     <p class="sr">4th year software engineering student, looking for a summer 2027 co-op.</p>
@@ -58,6 +59,8 @@
     </div>
   </section>
 
+  <!-- everything else waits behind the door -->
+  <div class="world"><div class="inside" id="inside">
   <main>
     <section class="wrap about" id="about">
       <h2 class="tag"><img src="images/door/title-about.webp" width="282" height="124" alt="About me"></h2>
@@ -287,7 +290,7 @@
       <footer><span>© 2026 Jorge Guetchom</span><a href="#top">Back to the door</a></footer>
     </div>
   </section>
-  <div id="veil" aria-hidden="true"></div>
-  <script src="site.js?v=1"></script>
+  </div></div>
+  <script src="site.js?v=2"></script>
 </body>
 </html>

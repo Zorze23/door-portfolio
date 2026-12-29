@@ -14,7 +14,6 @@
   addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { toggle(false); btn.focus(); } });
   const links = $$('#nav a[href^="#"]'), secs = links.map(a => $(a.getAttribute('href')));
   const mark = () => {
-    $('#bar').classList.toggle('show', scrollY > $('.hall').offsetHeight * .72);
     let cur = -1; secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= innerHeight*.4) cur = i; });
     if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = secs.length - 1;
     links.forEach((a, i) => { if (i === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
@@ -31,7 +30,6 @@
   const jobAt = hash => jobs.find(a => '#' + a.querySelector('h3').id === hash);
   const showJob = job => { pick(job); (narrow.matches ? job.querySelector('h3') : $('#experience')).scrollIntoView(); };
   document.addEventListener('click', e => { const a = e.target.closest('main a[href^="#"]'), job = a && jobAt(a.getAttribute('href')); if (job) { e.preventDefault(); showJob(job); job.querySelector('button').focus({ preventScroll: true }); } });
-  if (jobAt(location.hash)) showJob(jobAt(location.hash));
 
   /* ---------- skills: click a card to flip between its skills and its projects ---------- */
   for (const card of $$('.can article')) card.addEventListener('click', e => {
@@ -76,27 +74,88 @@
   }
   again.onclick = () => deal(true); deal();
 
-  /* ---------- the door ---------- */
-  const leaf = $('#leaf'), hall = $('.hall'), veil = $('#veil'), still = matchMedia('(prefers-reduced-motion: reduce)');
-  const REST = 5; let going = false, queued = false;
-  const turn = deg => leaf.style.setProperty('--turn', deg + 'deg');
-  /* it swings open as you scroll past it */
-  const follow = () => { queued = false; if (going || still.matches) return; turn(REST + 68 * Math.min(1, Math.max(0, scrollY / (hall.offsetHeight * .8)))); };
-  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(follow); } }, { passive: true }); follow();
-  /* choosing a card opens the door and takes you to that part of the page */
-  const enter = hash => {
-    if (going) return; going = true; document.documentElement.classList.add('entering'); turn(82);
-    setTimeout(() => veil.classList.add('on'), 330);
-    setTimeout(() => {
-      const to = $(hash); history.pushState(null, '', hash); to.scrollIntoView({ behavior: 'instant' }); to.tabIndex = -1; to.focus({ preventScroll: true });
-      document.documentElement.classList.remove('entering'); going = false; follow(); veil.classList.remove('on');
-    }, 680);
+  /* ---------- the door ----------
+     p says how far you are through it: 0 = shut, 1 = inside. Scrolling, sliding or picking a card all move p. */
+  const root = document.documentElement, hall = $('.hall'), stage = $('.stage'), swing = $('.swing'), leaf = $('#leaf'), room = $('.room'), world = $('.world'), inside = $('#inside'), bar = $('#bar');
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), clamp = v => Math.min(1, Math.max(0, v)), ease = t => t*t*(3 - 2*t);
+  let held = null, off = 0, job = 0; /* held: p while an animation or a finger has it. off: which part of the page is behind the door */
+  const run = () => world.offsetHeight - inside.offsetHeight;
+
+  function draw(p) {
+    if (still.matches && held === null) p = p > .5 ? 1 : 0;
+    const inn = p >= 1; root.classList.toggle('shut', !inn && !off); hall.style.visibility = inn ? 'hidden' : ''; hall.inert = inn; inside.inert = !inn; bar.classList.toggle('show', inn);
+    if (inn) { inside.style.transform = stage.style.transform = ''; return; }
+    const open = ease(clamp(p/.72)), walk = ease(clamp((p - .30)/.70));
+    leaf.style.setProperty('--turn', 5 + 113*open + 'deg'); room.style.opacity = 1 - clamp((p - .04)/.26);
+    /* walk through the doorway: the wall grows until the hole fills the screen, and the page grows with it */
+    const L = stage.offsetLeft, sx = swing.offsetLeft, sy = swing.offsetTop, vw = root.clientWidth, S = vw/swing.offsetWidth, k = Math.pow(S, walk), w = S > 1.001 ? (k - 1)/(S - 1) : walk;
+    const x = (L + sx)*(1 - w), y = sy*(1 - w), q = k/S;
+    stage.style.transform = `translate(${x - L - k*sx}px, ${y - k*sy}px) scale(${k})`;
+    inside.style.transform = `translate(${x}px, ${y - off*q}px) scale(${q})`;
+  }
+  let queued = false;
+  const follow = () => { queued = false; if (held === null) draw(clamp(scrollY/run())); };
+  const later = () => { if (!queued) { queued = true; requestAnimationFrame(follow); } };
+  addEventListener('scroll', later, { passive: true }); addEventListener('resize', later);
+
+  const tween = (from, to, ms, step, done) => {
+    const me = ++job, t0 = performance.now();
+    const tick = now => { if (me !== job) return; const t = clamp((now - t0)/ms); step(from + (to - from)*(t < .5 ? 2*t*t : 1 - 2*(1 - t)*(1 - t))); if (t < 1) requestAnimationFrame(tick); else if (done) done(); };
+    requestAnimationFrame(tick);
   };
+  const jump = y => scrollTo({ top: y, behavior: 'instant' });
+  /* where a part of the page sits, measured from the top of the page behind the door */
+  const placeOf = el => {
+    if (el.id === 'about') return 0;
+    let y = 0; for (let n = el; n && n !== inside; n = n.offsetParent) y += n.offsetTop;
+    return Math.max(0, y - parseFloat(getComputedStyle(root).scrollPaddingTop) - parseFloat(getComputedStyle(el).scrollMarginTop));
+  };
+  const target = hash => { let el = null; try { el = hash.length > 1 && inside.querySelector(hash); } catch (e) {} if (el && jobAt(hash)) { pick(jobAt(hash)); if (!narrow.matches) el = $('#experience'); } return el; };
+  const arrive = el => { jump(run() + off); held = null; off = 0; follow(); el.tabIndex = -1; el.focus({ preventScroll: true }); };
+  /* open the door onto one part of the page */
+  function enter(el, from) {
+    off = placeOf(el); if (still.matches) return arrive(el);
+    held = from || 0; tween(held, 1, 1250*(1 - held*.6), v => { held = v; draw(Math.min(v, .9999)); }, () => arrive(el));
+  }
   $('.notes').addEventListener('click', e => {
-    const a = e.target.closest('a[href^="#"]'); if (!a || still.matches || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault(); const go = () => enter(a.getAttribute('href'));
-    if (a.getAttribute('href') === '#contact') { leaf.classList.add('knock'); setTimeout(() => { leaf.classList.remove('knock'); go(); }, 420); } else go();
+    const a = e.target.closest('a[href^="#"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); if (held !== null) return; const hash = a.getAttribute('href'), go = () => { history.pushState(null, '', hash); enter(target(hash), clamp(scrollY/run())); };
+    if (hash === '#contact' && !still.matches) { held = 0; leaf.classList.add('knock'); setTimeout(() => { leaf.classList.remove('knock'); go(); }, 420); } else go();
   });
-  $('#handle').onclick = () => still.matches ? $('#about').scrollIntoView() : enter('#about');
-  addEventListener('pageshow', () => { veil.classList.remove('on'); going = false; follow(); });
+  $('#handle').onclick = () => { if (held === null) enter($('#about'), clamp(scrollY/run())); };
+  $('.skip').onclick = e => { e.preventDefault(); if (hall.inert) $('#about').focus(); else enter($('#about')); };
+  /* back out: the door closes behind you */
+  document.addEventListener('click', e => {
+    if (!e.target.closest('a[href="#top"]')) return; e.preventDefault(); history.pushState(null, '', location.pathname + location.search);
+    if (still.matches) return jump(0); jump(run()); tween(run(), 0, 1100, jump);
+  });
+
+  /* never leave it half open: finish whichever way you were going */
+  let was = scrollY, down = true, touching = false, rest = 0;
+  const settle = () => { clearTimeout(rest); const y = scrollY, r = run(); if (held !== null || touching || y <= 0 || y >= r || still.matches) return; const to = down ? (y > r*.06 ? r : 0) : (y < r*.94 ? 0 : r); tween(y, to, 300 + 700*Math.abs(to - y)/r, jump); };
+  addEventListener('scroll', () => { if (scrollY !== was) down = scrollY > was; was = scrollY; clearTimeout(rest); rest = setTimeout(settle, 140); }, { passive: true });
+  addEventListener('wheel', () => { if (held === null) job++; }, { passive: true });
+  addEventListener('touchstart', () => { touching = true; if (held === null) job++; }, { passive: true });
+  for (const t of ['touchend', 'touchcancel']) addEventListener(t, () => { touching = false; clearTimeout(rest); rest = setTimeout(settle, 140); }, { passive: true });
+
+  /* or slide it sideways with a finger or the mouse */
+  let grab = null, slid = false;
+  hall.addEventListener('pointerdown', e => { slid = false; if (e.button || held !== null || scrollY > 1) return; grab = { x: e.clientX, y: e.clientY }; });
+  hall.addEventListener('pointermove', e => {
+    if (!grab) return; const dx = Math.abs(e.clientX - grab.x);
+    if (!slid) { if (dx < 10 || dx < Math.abs(e.clientY - grab.y)) return; slid = true; job++; grab.x = e.clientX; hall.setPointerCapture(e.pointerId); return; }
+    held = Math.min(.85, dx/(innerWidth*.75)); draw(held);
+  });
+  const drop = () => { if (!grab) return; grab = null; if (!slid || held === null) return; if (held > .1) enter($('#about'), held); else tween(held, 0, 250, v => { held = v; draw(v); }, () => { held = null; follow(); }); };
+  for (const t of ['pointerup', 'pointercancel']) hall.addEventListener(t, drop);
+  hall.addEventListener('click', e => { if (slid) { e.preventDefault(); e.stopPropagation(); slid = false; } }, true);
+  hall.addEventListener('dragstart', e => e.preventDefault());
+
+  /* a link straight to a section skips the door */
+  const land = () => { const el = target(location.hash); if (el) jump(run() + placeOf(el)); follow(); return el; };
+  if (land()) addEventListener('load', () => { if (location.hash) land(); }, { once: true });
+  /* the browser's back button walks you back out */
+  history.scrollRestoration = 'manual';
+  addEventListener('popstate', () => { job++; held = null; off = 0; if (location.hash) return void land(); if (scrollY <= 0) return follow(); if (still.matches) return jump(0); jump(Math.min(scrollY, run())); tween(scrollY, 0, 900, jump); });
+  addEventListener('pageshow', () => { held = null; off = 0; follow(); });
 })();

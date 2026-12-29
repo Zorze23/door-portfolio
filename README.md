@@ -1,6 +1,6 @@
 # Door portfolio
 
-A version of my portfolio where the home page is my residence door. Pick a card and the door opens onto that part of the site.
+A version of my portfolio where the home page is my residence door. Scroll, slide or pick a card and it opens onto the rest of the site, which sits behind it.
 
 Live: https://zorze23.github.io/door-portfolio/
 

@@ -68,6 +68,8 @@ main > section, .sec { padding-block: clamp(72px, 11vh, 120px) 0; }
 .index { background: var(--card); border-top: 3px solid var(--red); padding: 8px 28px 18px; box-shadow: 0 1px 2px rgb(50 40 20 / .16), 0 12px 28px rgb(50 40 20 / .1); }
 .index div { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
 .intro { align-items: center; }
+.quote img { width: min(470px, 100%); margin-left: -4px; }
+.quote + p { margin-top: 22px; max-width: 34em; }
 @media (min-width: 821px) { .intro .print { margin-top: -104px; } }
 .intro + .index { columns: 2; column-gap: clamp(32px, 6vw, 88px); margin-top: 56px; }
 .intro + .index div { break-inside: avoid; }

@@ -80,6 +80,7 @@ main > section, .sec { padding-block: clamp(72px, 11vh, 120px) 0; }
 .intro { align-items: center; }
 .quote img { width: min(470px, 100%); margin-left: -4px; }
 .quote + p { margin-top: 22px; max-width: 34em; }
+.intro .btn { margin-top: 24px; }
 @media (min-width: 821px) { .intro .print { margin-top: -104px; } }
 .intro + .index { columns: 2; column-gap: clamp(32px, 6vw, 88px); margin-top: 56px; }
 .intro + .index div { break-inside: avoid; }

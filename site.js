@@ -45,8 +45,8 @@
     hold.textContent = paused ? 'Play' : 'Pause'; hold.setAttribute('aria-label', (paused ? 'Play' : 'Pause') + ' video');
   };
   const load = v => { film.poster = 'video/seatview-' + v + '.jpg'; film.src = 'video/seatview-' + v + '.mp4'; };
-  hold.onclick = () => { paused = !paused; if (!film.src) load('soccer'); roll(); };
-  new IntersectionObserver(es => { inView = es[es.length-1].isIntersecting; if (inView && !paused && !film.src) load('soccer'); roll(); }, { threshold: .25 }).observe(film);
+  hold.onclick = () => { paused = !paused; if (!film.src) load('hockey'); roll(); };
+  new IntersectionObserver(es => { inView = es[es.length-1].isIntersecting; if (inView && !paused && !film.src) load('hockey'); roll(); }, { threshold: .25 }).observe(film);
   for (const b of $$('#seats button')) b.onclick = () => {
     $$('#seats button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     load(b.dataset.v); film.setAttribute('aria-label', 'Recording of SeatView: ' + b.dataset.alt); $('#seatAt').textContent = b.dataset.seat; roll();

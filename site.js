@@ -95,11 +95,19 @@
     inside.style.transform = `translate(${x}px, ${y - off*q}px) scale(${q})`;
   }
   /* ---------- page colour follows the section you are looking at, also while the door is still opening onto it ---------- */
-  const zones = $$('[data-bg]'); let zone = null;
+  const zones = $$('[data-bg]'); const rooms = $('.rooms'); let zone = null, turn = 0, odd = false;
   const paint = () => {
     const box = inside.getBoundingClientRect(), q = box.width/inside.offsetWidth || 1, y = (hall.inert ? -box.top : off) + innerHeight*.55; let z = zones[0];
     for (const s of zones) if ((s.getBoundingClientRect().top - box.top)/q <= y) z = s;
-    if (z === zone) return; zone = z; root.style.setProperty('--page', z.dataset.bg); root.classList.toggle('dark', 'dark' in z.dataset); for (const r of $$('.rooms img')) r.classList.toggle('on', r.dataset.r === z.dataset.room);
+    if (z === zone) return; const first = !zone; zone = z; root.style.setProperty('--page', z.dataset.bg);
+    for (const r of rooms.querySelectorAll('img')) r.classList.toggle('on', r.dataset.r === z.dataset.room);
+    const words = () => root.classList.toggle('dark', 'dark' in zone.dataset); clearTimeout(turn);
+    /* the new wall colour fades in over the old one; the words change halfway, when they are readable on both */
+    const tone = document.createElement('div'); tone.className = 'tone'; tone.style.background = z.dataset.bg; rooms.insertBefore(tone, rooms.querySelector('img'));
+    const old = () => { while (tone.previousElementSibling) tone.previousElementSibling.remove(); };
+    if (first || still.matches) { words(); old(); return; }
+    root.style.setProperty('--settle', (odd = !odd) ? 'settle-a' : 'settle-b'); turn = setTimeout(words, 200);
+    tone.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-in-out' }).onfinish = old;
   };
   let queued = false;
   const follow = () => { queued = false; if (held === null) draw(clamp(scrollY/run())); paint(); };

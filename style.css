@@ -6,7 +6,7 @@
 @property --blue { syntax: "<color>"; inherits: true; initial-value: #22427a; }
 @property --on { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
 @property --line { syntax: "<color>"; inherits: true; initial-value: #1c294729; }
-:root { --page: #faf6ec; --card: #fffdf7; --tape: #3f74b5; --red: #cf5148; --rule: #d3e0ec; --bar: 68px; transition: --page .2s, --ink .2s, --soft .2s, --blue .2s, --on .2s, --line .2s; }
+:root { --page: #faf6ec; --card: #fffdf7; --tape: #3f74b5; --red: #cf5148; --rule: #d3e0ec; --bar: 68px; }
 :root, .index, .panel, .side, .letter, .skip { --ink: #1c2947; --soft: #46506a; --blue: #22427a; --on: #ffffff; --line: #1c294729; --mark: var(--red); --press: #1c2947; --focus: var(--tape); }
 :root.dark { --ink: #ffffff; --soft: #ffffffd9; --blue: #ffffff; --on: #14253a; --line: #ffffff40; --mark: #ffffff; --press: #e4ebf3; --focus: #ffffff; }
 .index, .panel, .side, .letter { color: var(--ink); }
@@ -27,7 +27,7 @@ a:hover { text-decoration-thickness: 2px; }
 .note { color: var(--soft); font-size: 1rem; }
 
 /* bar: slides in once you are past the door */
-#bar { position: fixed; inset: 0 0 auto; z-index: 40; background: var(--page); border-bottom: 1px solid var(--line); transform: translateY(-105%); visibility: hidden; transition: transform .25s, visibility .25s; }
+#bar { position: fixed; inset: 0 0 auto; z-index: 40; background: var(--page); border-bottom: 1px solid var(--line); transform: translateY(-105%); visibility: hidden; transition: transform .25s, visibility .25s, background-color .45s ease-in-out; }
 #bar.show, #bar:focus-within { transform: none; visibility: visible; }
 #bar .wrap { min-height: var(--bar); display: flex; align-items: center; justify-content: space-between; }
 .name { font-weight: 700; color: var(--ink); text-decoration: none; font-size: 1.125rem; }
@@ -65,16 +65,19 @@ nav .cv:hover { color: var(--on); background: var(--press); }
 @keyframes knock { 0%, 32%, 64%, 100% { translate: 0; } 14%, 48% { translate: 2px 0; rotate: y 1.4deg; } }
 
 /* inside */
-/* the room you are in. The furniture stands still while the page scrolls past, and the whole room changes, very quickly, when you reach the next section */
+/* the room you are in. The furniture stands still while the page scrolls past, and the whole room changes, quickly, when you reach the next section */
 .rooms { position: sticky; top: 0; height: 100vh; height: 100lvh; margin-bottom: -100vh; margin-bottom: -100lvh; pointer-events: none; overflow: hidden; background: var(--page); transform: translateY(var(--shift, 0px)); }
-.rooms img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 100%; opacity: 0; transition: opacity .2s; }
+/* only see-through layers move during the change, which browsers can do without redrawing the page, so it stays smooth */
+.tone { position: absolute; inset: 0; will-change: opacity; }
+.rooms img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 100%; opacity: 0; transition: opacity .45s ease-in-out; will-change: opacity; }
 .rooms img.on { opacity: .2; }
-.dark .rooms img { filter: invert(1); } /* on a dark wall the furniture is a little lighter than the wall instead */
+.rooms [data-r=night] { filter: invert(1); } /* on a dark wall the furniture is a little lighter than the wall instead */
+@keyframes settle-a { from { opacity: 0; } } @keyframes settle-b { from { opacity: 0; } }
 main, .back-door { position: relative; z-index: 1; }
 .place { position: relative; isolation: isolate; overflow-x: clip; }
 /* a soft patch of plain wall behind the words, so no furniture runs through them */
 .say, .rows, .jobs h3, .place .note, .quote + p { position: relative; }
-.say::before, .rows::before, .jobs h3::before, .can + .note::before, .quote + p::before { content: ""; position: absolute; z-index: -1; inset: -22px -34px; background: var(--page); filter: blur(20px); opacity: .84; pointer-events: none; }
+.say::before, .rows::before, .jobs h3::before, .can + .note::before, .quote + p::before { content: ""; position: absolute; z-index: -1; inset: -30px -44px; background: var(--page); opacity: .84; animation: var(--settle, none) .45s ease-in; mask: linear-gradient(90deg, #0000, #000 44px, #000 calc(100% - 44px), #0000), linear-gradient(#0000, #000 34px, #000 calc(100% - 34px), #0000); mask-composite: intersect; pointer-events: none; }
 .about { padding-top: clamp(116px, 17vh, 168px) !important; }
 .sec { padding-block: clamp(88px, 13vh, 132px); min-height: 100vh; }
 .tag { width: max-content; max-width: 100%; margin: 0 0 30px -16px; filter: drop-shadow(1px 2px 1.5px rgb(50 40 20 / .2)) drop-shadow(3px 6px 8px rgb(50 40 20 / .12)); }
